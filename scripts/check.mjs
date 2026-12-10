@@ -60,9 +60,9 @@ await checkReview(pages['review.html'],out,root,pages);
 
 // Exercise the actual gift-selection event handler without a browser dependency.
 const elements=new Map();
-for(const id of ['#gift-image','#gift-order','#gift-status','#year','#gift-scene','#gift-bottle-overlay','#gift-bottle-avif','#gift-image-retry']) elements.set(id,{dataset:{classico:'https://wa.me/5519999060077?text=classico',defumado:'https://wa.me/5519999060077?text=defumado'},attrs:{},setAttribute(name,value){this.attrs[name]=value;},removeAttribute(name){delete this[name];},addEventListener(name,callback){this[name]=callback;},replaceChildren(node){this.label=node.textContent;},append(){}});
+for(const id of ['#gift-image','#gift-order','#gift-status','#year','#gift-scene','#gift-bottle-overlay','#gift-bottle-avif','#gift-boulevardier-overlay','#gift-boulevardier-avif','#gift-image-retry']) elements.set(id,{dataset:{classico:'https://wa.me/5519999060077?text=classico',defumado:'https://wa.me/5519999060077?text=defumado',boulevardier:'https://wa.me/5519999060077?text=boulevardier'},attrs:{},setAttribute(name,value){this.attrs[name]=value;},removeAttribute(name){delete this[name];},addEventListener(name,callback){this[name]=callback;},replaceChildren(node){this.label=node.textContent;},append(){}});
 const background=elements.get('#gift-image');
-elements.set('#gift-price',{dataset:{classico:'R$ 149,90',defumado:'R$ 159,90'},setAttribute(name,value){this[name]=value;}});
+elements.set('#gift-price',{dataset:{classico:'R$ 149,90',defumado:'R$ 159,90',boulevardier:'R$ 159,90'},setAttribute(name,value){this[name]=value;}});
 background.src='assets/presente-novo-960.webp';
 background.srcset='assets/presente-novo-640.webp 640w, assets/presente-novo-1254.webp 1254w';
 elements.get('#gift-scene').dataset.version='classico';
@@ -72,12 +72,19 @@ elements.get('#gift-bottle-overlay').dataset.src='assets/presente-defumado-960.w
 elements.get('#gift-bottle-overlay').dataset.srcset='assets/presente-defumado-640.webp 640w, assets/presente-defumado-1216.webp 1216w';
 elements.get('#gift-bottle-avif').media='not all';
 elements.get('#gift-bottle-overlay').decode=async()=>{};
-const inputs=['classico','defumado'].map(value=>({value,addEventListener(event,handler){this.change=handler;}}));
+elements.get('#gift-boulevardier-overlay').style={};
+elements.get('#gift-boulevardier-overlay').dataset.src='assets/boulevardier-oficial-800.webp';
+elements.get('#gift-boulevardier-overlay').dataset.srcset='assets/boulevardier-oficial-800.webp 800w';
+elements.get('#gift-boulevardier-overlay').decode=async()=>{};
+elements.get('#gift-boulevardier-avif').media='not all';
+const inputs=['classico','defumado','boulevardier'].map(value=>({value,addEventListener(event,handler){this.change=handler;}}));
 const document={querySelector:id=>elements.get(id),querySelectorAll:()=>inputs,createTextNode:textContent=>({textContent}),createElement:()=>({setAttribute(){}})};
 const giftContext={document,Date};
 vm.runInNewContext(await readFile(path.join(root,'app.js'),'utf8'),giftContext);
 assert.equal(elements.get('#gift-bottle-overlay').src,undefined,'A imagem opcional deve aguardar a escolha do visitante');
 assert.equal(elements.get('#gift-bottle-avif').media,'not all');
+assert.equal(elements.get('#gift-boulevardier-overlay').src,undefined);
+assert.equal(elements.get('#gift-boulevardier-avif').media,'not all');
 // The printed label must follow the same four corners at every viewport size.
 const labelCorners=[[[741,530],[840*1000/1254,638*1000/1254]],[[898,549],[1025*1000/1254,653*1000/1254]],[[699,730],[810*1000/1254,851*1000/1254]],[[879,755],[1005*1000/1254,869*1000/1254]]];
 for(const width of [320,640,1000]) {
@@ -91,15 +98,16 @@ for(const width of [320,640,1000]) {
     assert(Math.hypot(actualX-u*width/1000,actualY-v*width/1000)<.01,'Perspectiva desalinhada');
   }
 }
-for(const input of [inputs[1],inputs[0]]){
+for(const input of [inputs[1],inputs[2],inputs[0]]){
   await input.change();
   assert.equal(background.src,'assets/presente-novo-960.webp','O cenário deve permanecer estático');
   assert.equal(background.srcset,'assets/presente-novo-640.webp 640w, assets/presente-novo-1254.webp 1254w');
   assert.equal(elements.get('#gift-scene').dataset.version,input.value);
   assert.equal(elements.get('#gift-order').href,elements.get('#gift-order').dataset[input.value]);
   assert.equal(elements.get('#gift-price').textContent,elements.get('#gift-price').dataset[input.value],'O preço deve acompanhar a versão do pedido');
-  assert(elements.get('#gift-image').alt.includes(input.value==='classico'?'Clássico':'Defumado'));
-  assert(elements.get('#gift-order').label.includes(input.value==='classico'?'Clássico':'Defumado'));
+  const title={classico:'Clássico',defumado:'Defumado',boulevardier:'Boulevardier'}[input.value];
+  assert(elements.get('#gift-image').alt.includes(title));
+  assert(elements.get('#gift-order').label.includes(title));
 }
 assert.equal(elements.get('#gift-bottle-avif').media,'all');
 // A slow first decode must never overwrite a newer selection.
@@ -110,6 +118,14 @@ await inputs[0].change();
 finishDecode();await delayedSelection;
 assert.equal(elements.get('#gift-scene').dataset.version,'classico');
 assert.equal(elements.get('#gift-order').href,elements.get('#gift-order').dataset.classico);
+// Switching to Boulevardier while Defumado loads must keep the latest choice.
+const delayedDefumado=inputs[1].change();
+await inputs[2].change();
+finishDecode();await delayedDefumado;
+assert.equal(elements.get('#gift-scene').dataset.version,'boulevardier');
+assert.equal(elements.get('#gift-order').href,elements.get('#gift-order').dataset.boulevardier);
+assert.equal(elements.get('#gift-price').textContent,'R$ 159,90');
+await inputs[0].change();
 elements.get('#gift-bottle-overlay').decode=async()=>{throw new Error('Imagem indisponível');};
 await inputs[1].change();
 assert.equal(elements.get('#gift-scene').dataset.version,'classico');
@@ -120,6 +136,13 @@ await elements.get('#gift-image-retry').click();
 assert.equal(elements.get('#gift-scene').dataset.version,'defumado');
 assert.equal(elements.get('#gift-image-retry').hidden,true);
 assert.equal(elements.get('#gift-scene').attrs['aria-busy'],'false');
+elements.get('#gift-boulevardier-overlay').decode=async()=>{throw new Error('Imagem indisponível');};
+await inputs[2].change();
+assert.equal(elements.get('#gift-image-retry').hidden,false);
+elements.get('#gift-boulevardier-overlay').decode=async()=>{};
+await elements.get('#gift-image-retry').click();
+assert.equal(elements.get('#gift-scene').dataset.version,'boulevardier');
+assert.equal(elements.get('#gift-image-retry').hidden,true);
 elements.set('input[name="gift"]:checked',{value:'classico'});
 await giftContext.syncGiftSelection();
 assert.equal(elements.get('#gift-scene').dataset.version,'classico','Restaurar a opção marcada pelo navegador');
