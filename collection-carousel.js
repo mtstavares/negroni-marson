@@ -89,7 +89,7 @@ export function mountCollectionCarousel(section, {view = globalThis.window} = {}
     track.setAttribute('tabindex', '0');
     track.setAttribute('role', 'group');
     track.setAttribute('aria-roledescription', 'carrossel');
-    track.setAttribute('aria-label', 'Versões do Negroni Marson');
+    track.setAttribute('aria-label', 'Produtos Marson');
     activeCard(current, false);
     jump(current);
   }

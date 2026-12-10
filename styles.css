@@ -534,7 +534,8 @@ h1 em,.hero-title em {
   /* The responsive projective matrix is supplied by registerGiftPerspective. */
   transform-origin:0 0;
 }
-.gift-scene[data-version="defumado"] .gift-bottle-layer {
+.gift-scene[data-version="defumado"] .gift-bottle-layer:not(.gift-boulevardier-layer),
+.gift-scene[data-version="boulevardier"] .gift-boulevardier-layer {
   opacity:1;
 }
 
@@ -602,6 +603,7 @@ h1 em,.hero-title em {
 }
 .radio-options {
   display:flex;
+  flex-wrap:wrap;
   gap:10px
 }
 .radio-options label {
@@ -1927,6 +1929,39 @@ html {scroll-padding-top:132px;}
   .product-visual img {height:280px;}
 }
 .hero-discover {font-size:13px;min-height:44px;align-items:center;}
+
+/* Frame the bottle directly from the supplied launch artwork. */
+.product-visual--boulevardier>picture {
+  --bottle-height:390px;
+  position:relative;
+  justify-self:center;
+  width:calc(var(--bottle-height) * .4);
+  height:var(--bottle-height);
+  overflow:hidden;
+}
+.product-visual--boulevardier img {
+  position:absolute;
+  left:-13%;
+  top:-4%;
+  width:auto;
+  max-width:none;
+  height:112.16%;
+  mix-blend-mode:normal;
+  clip-path:polygon(21% 4.8%,24% 4.3%,35% 4.3%,38.4% 4.8%,39% 6%,39% 10.3%,39.5% 11.8%,39.1% 14%,37.8% 16.5%,37.6% 26%,39% 28.5%,43% 31%,47% 34%,49% 38%,49.4% 43%,49.4% 86%,48.6% 89%,46% 90.5%,40% 91.1%,18% 91.1%,12% 90%,9% 88.5%,8% 86%,8% 40%,9% 36%,12% 33%,16% 30%,20.5% 28%,21% 25%,21% 17%,20% 15%,19.5% 12%,19.5% 6%);
+}
+@media(min-width:1101px) {
+  .product-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+  .product-copy h3 {font-size:clamp(29px,2.7vw,43px);}
+}
+@media(min-width:761px) and (max-width:1100px) {
+  .product-card:last-child {grid-column:1 / -1;width:calc((100% - 34px)/2);justify-self:center;}
+}
+@media(max-width:760px) {
+  .product-visual--boulevardier>picture {--bottle-height:320px;}
+}
+@media(max-width:420px) {
+  .product-visual--boulevardier>picture {--bottle-height:280px;}
+}
 
 /* One closing rhythm for standalone pages and the shared footer. */
 :root {--page-end-space:48px;--footer-space:48px;}

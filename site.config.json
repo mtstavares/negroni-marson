@@ -6,8 +6,10 @@
     "geral": "Olá! Quero pedir um Negroni Marson.",
     "classico": "Olá! Quero pedir o Negroni Marson Clássico 500 ml.",
     "defumado": "Olá! Quero pedir o Negroni Marson Defumado 500 ml.",
+    "boulevardier": "Olá! Quero pedir o Boulevardier Marson 500 ml.",
     "presente-classico": "Olá! Quero pedir a Caixa Presente com Negroni Marson Clássico.",
-    "presente-defumado": "Olá! Quero pedir a Caixa Presente com Negroni Marson Defumado."
+    "presente-defumado": "Olá! Quero pedir a Caixa Presente com Negroni Marson Defumado.",
+    "presente-boulevardier": "Olá! Quero pedir a Caixa Presente com Boulevardier Marson."
   },
   "instagramUrl": "https://www.instagram.com/negronimarson/",
   "reviewerInstagramUrl": "https://www.instagram.com/murilofazolin/",
